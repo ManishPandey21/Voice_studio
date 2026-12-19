@@ -1,5 +1,6 @@
 name: Import VoiceStudio once
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/import-voicestudio-once.yml']
@@ -7,13 +8,13 @@ permissions:
   contents: write
 jobs:
   import:
-    if: github.event.created
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - shell: bash
         run: |
           set -euo pipefail
+          test "$(git ls-files | wc -l)" -eq 1
           git -c http.https://github.com/.extraheader= fetch --no-tags --depth=1 https://github.com/debpalash/VoiceStudio.git 24370011211af4dd5b58e3844cb4da656849c999
           git checkout FETCH_HEAD -- .
           if test -d .github/workflows; then
